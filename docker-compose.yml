@@ -1,0 +1,37 @@
+services:
+
+  php-boa:
+    build: .
+    volumes:
+      - .:/home/developer/app/
+    working_dir: /home/developer/app/
+    command: [
+      "sh",
+      "-c",
+      'php -d "extension=$$PWD/boa-php-ext/target/release/lib_boa_php_ext.so" -S 0.0.0.0:80 -t ./public/'
+    ]
+    ports:
+      - 9000:80
+    init: true
+
+  php-node:
+    build: .
+    volumes:
+      - .:/home/developer/app/
+    working_dir: /home/developer/app/
+    command: [
+      "sh",
+      "-c",
+      "APP_SSR_USE_NODE=1 INERTIA_SSR_URL=http://node:13714 php -S 0.0.0.0:80 -t ./public/"
+    ]
+    ports:
+      - 9001:80
+    init: true
+
+  node:
+    image: node:26
+    volumes:
+      - .:/home/developer/app/
+    working_dir: /home/developer/app/
+    command: ["sh", "-c", "node bootstrap/ssr/ssr.js"]
+    init: true
